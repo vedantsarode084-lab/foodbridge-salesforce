@@ -1,0 +1,16 @@
+-- Run in Developer Console > Query Editor, or:  sf data query --file scripts/soql/queries.soql
+
+-- 1. Donations expiring within 3 days, soonest first
+SELECT Name, Donor_Name__c, Quantity_Kg__c, Expiry_Date__c, Status__c
+FROM Food_Donation__c
+WHERE Expiry_Date__c <= NEXT_N_DAYS:3
+ORDER BY Expiry_Date__c ASC
+
+-- 2. Total kilograms per status (aggregate)
+SELECT Status__c, COUNT(Id) donations, SUM(Quantity_Kg__c) totalKg
+FROM Food_Donation__c
+GROUP BY Status__c
+
+-- 3. Donations with their follow-up tasks (parent-to-child subquery)
+SELECT Name, Donor_Name__c, (SELECT Subject, ActivityDate, Status FROM Tasks)
+FROM Food_Donation__c
